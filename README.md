@@ -50,6 +50,15 @@ evidence; a reusable, documented tool would be cited.
   at N=100, 4.5416 at N=10 and 100.1618 at N=200. The pre-registered range of
   45 to 55 at N=100 holds.
 
+- `omission-sim`: model-free seeded simulation of records dropped before
+  append (iter 1275, `results/1275-omission-witness.json`). With sessions of
+  40 records and an anchor every 8 entries, chain verification alone and
+  chain plus anchor detect 0.0 of sessions at every omission rate tested,
+  because the chain is built over what was actually appended. A per-session
+  record-count witness detects 0.55485 of sessions at rate 0.02 (0.18255 at
+  0.005, 0.8688 at 0.05); a paired omit-and-fabricate swap leaves it at 0.0.
+  The pre-registered range of 0.52 to 0.59 holds.
+
 Not in this commit (openly tracked):
 
 - `provenancepack probe --model <endpoint> --document <path>` end-to-end

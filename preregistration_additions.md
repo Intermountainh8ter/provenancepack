@@ -23,3 +23,15 @@ Falsifier: a mean at N=100 outside 45 to 55 over 20000 trials, or a non-monotone
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7; the maximal undetected removal is found by re-verifying every anchor against the truncated chain.
 
 Outcome (appended after the run): mean at N=100 is 49.76555 entries (within 45 to 55, holds); means rise monotonically across N = 10, 25, 50, 100, 200 (4.5416, 12.0024, 24.485, 49.76555, 100.1618). Falsifier did not fire.
+
+## 2026-11-30T23:39:49Z omission-sim proposal:41e94d5e37e02cf7ed22ff57553bc992441e9886f89c82114863027d66427356
+
+Hypothesis: for sessions of 40 records with each record independently omitted before append at rate 0.02, chain verification alone and chain plus an anchor every 8 entries detect 0 of the sessions with omissions, while a per-session record-count witness detects them at 1-(0.98^40), about 0.554 of sessions; a paired omit-and-fabricate swap leaves the count witness at 0.
+
+Metric: /detection/count_witness_by_rate/0.02 in results/1275-omission-witness.json. Expected: about 0.554, range 0.52 to 0.59; chain-only and chain-plus-anchor detection exactly 0.0.
+
+Falsifier: chain-only or chain-plus-anchor detection above 0.0 at any omission rate, or count-witness detection at rate 0.02 outside 0.52 to 0.59.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per rate; the chain is built over the records actually appended, so omissions are invisible to verification.
+
+Outcome (appended after the run): count-witness detection at rate 0.02 is 0.55485 (within 0.52 to 0.59, holds); chain-only and chain-plus-anchor detection are 0.0 at all four rates; the swap variant leaves the count witness at 0.0. Falsifier did not fire.

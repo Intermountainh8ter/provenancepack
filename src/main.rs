@@ -98,6 +98,22 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of per-session detection of records omitted
+    /// before append, by chain, anchor and record-count witness.
+    OmissionSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        session_len: usize,
+        #[arg(long)]
+        anchor_interval: usize,
+        #[arg(long, value_delimiter = ',')]
+        rates: Vec<f64>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     Version,
 }
 
@@ -275,6 +291,66 @@ fn main() -> anyhow::Result<()> {
                     &doc["detection"]["undetected_suffix_mean_by_interval"]
                 )?
             );
+        }
+        Cmd::OmissionSim {
+            seed,
+            trials,
+            session_len,
+            anchor_interval,
+            rates,
+            out,
+        } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let by =
+                |f: fn(&provenancepack::omission::Detection) -> f64| (serde_json::Map::new(), f);
+            let (mut chain_only, f1) = by(|d| d.chain_only);
+            let (mut chain_anchor, f2) = by(|d| d.chain_anchor);
+            let (mut count, f3) = by(|d| d.count_witness);
+            let (mut swap, f4) = by(|d| d.count_witness_swap);
+            let (mut base, f5) = by(|d| d.baseline);
+            for &r in &rates {
+                let d = provenancepack::omission::simulate(
+                    session_len,
+                    anchor_interval,
+                    r,
+                    trials,
+                    &mut rng,
+                );
+                let k = r.to_string();
+                chain_only.insert(k.clone(), f1(&d).into());
+                chain_anchor.insert(k.clone(), f2(&d).into());
+                count.insert(k.clone(), f3(&d).into());
+                swap.insert(k.clone(), f4(&d).into());
+                base.insert(k, f5(&d).into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "detection": {
+                    "chain_only_by_rate": chain_only,
+                    "chain_anchor_by_rate": chain_anchor,
+                    "count_witness_by_rate": count,
+                    "count_witness_swap_by_rate": swap,
+                    "baseline_by_rate": base
+                },
+                "params": {"trials": trials, "session_len": session_len,
+                    "anchor_interval": anchor_interval, "rates": rates},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://datatracker.ietf.org/doc/html/draft-sharif-agent-audit-trail-06",
+                        "license": "IETF draft, cited only; simulation uses no external data"}]
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["detection"])?);
         }
         Cmd::Version => println!("provenancepack {}", env!("CARGO_PKG_VERSION")),
     }
