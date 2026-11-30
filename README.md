@@ -43,6 +43,13 @@ evidence; a reusable, documented tool would be cited.
   size. The pre-registered claim of a rate above 0.10 at size 10 is
   refuted (0.08685); the claim of below 0.01 at size 100 holds.
 
+- `truncation-sim`: model-free seeded simulation of tail truncation on a
+  hash chain with an external anchor every N entries (iter 1270,
+  `results/1270-truncation-sim.json`). With a 1000-entry chain and a cut at a
+  uniformly random length, the mean undetectable suffix is 49.76555 entries
+  at N=100, 4.5416 at N=10 and 100.1618 at N=200. The pre-registered range of
+  45 to 55 at N=100 holds.
+
 Not in this commit (openly tracked):
 
 - `provenancepack probe --model <endpoint> --document <path>` end-to-end

@@ -1,0 +1,37 @@
+{
+  "detection": {
+    "undetected_suffix_mean_by_interval": {
+      "10": 4.5416,
+      "100": 49.76555,
+      "200": 100.1618,
+      "25": 12.0024,
+      "50": 24.485
+    }
+  },
+  "params": {
+    "chain_len": 1000,
+    "intervals": [
+      10,
+      25,
+      50,
+      100,
+      200
+    ],
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack truncation-sim --seed 7 --trials 20000 --chain-len 1000 --intervals 10,25,50,100,200 --out results/1270-truncation-sim.json",
+    "data_sources": [
+      {
+        "license": "arXiv preprint, cited only; simulation uses no external data",
+        "url": "https://arxiv.org/abs/2609.01931"
+      }
+    ],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-11-30T23:17:28Z",
+    "wall_s": 0.620054601
+  }
+}

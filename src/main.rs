@@ -84,6 +84,20 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of how many tail entries of a hash chain can be
+    /// cut undetected when an anchor is published every N entries.
+    TruncationSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        chain_len: usize,
+        #[arg(long, value_delimiter = ',')]
+        intervals: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     Version,
 }
 
@@ -218,6 +232,48 @@ fn main() -> anyhow::Result<()> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(&doc["false_accusation_rate_by_bank_size"])?
+            );
+        }
+        Cmd::TruncationSim {
+            seed,
+            trials,
+            chain_len,
+            intervals,
+            out,
+        } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let mut means = serde_json::Map::new();
+            for &n in &intervals {
+                let m = provenancepack::truncation::mean_undetected_suffix(
+                    chain_len, n, trials, &mut rng,
+                );
+                means.insert(n.to_string(), m.into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "detection": {"undetected_suffix_mean_by_interval": means},
+                "params": {"trials": trials, "chain_len": chain_len, "intervals": intervals},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://arxiv.org/abs/2609.01931",
+                        "license": "arXiv preprint, cited only; simulation uses no external data"}]
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &doc["detection"]["undetected_suffix_mean_by_interval"]
+                )?
             );
         }
         Cmd::Version => println!("provenancepack {}", env!("CARGO_PKG_VERSION")),
