@@ -59,6 +59,13 @@ evidence; a reusable, documented tool would be cited.
   0.005, 0.8688 at 0.05); a paired omit-and-fabricate swap leaves it at 0.0.
   The pre-registered range of 0.52 to 0.59 holds.
 
+- `lossy-witness-sim`: model-free seeded simulation of a record-count witness
+  that itself misses records (iter 1277, `results/1277-lossy-witness.json`).
+  With sessions of 40 records and omission rate 0.02, a witness missing each
+  record at 0.01 detects 0.4482 of sessions, against 0.55985 for a lossless
+  witness, and raises a false alarm on 0.3282391531236022 of sessions with no omissions
+  (at rate 0.01). The pre-registered range of 0.41 to 0.49 holds.
+
 Not in this commit (openly tracked):
 
 - `provenancepack probe --model <endpoint> --document <path>` end-to-end

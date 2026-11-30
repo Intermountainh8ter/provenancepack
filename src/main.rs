@@ -114,6 +114,22 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of a record-count witness that itself drops
+    /// records: omission detection and false-alarm rate.
+    LossyWitnessSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        session_len: usize,
+        #[arg(long, value_delimiter = ',')]
+        rates: Vec<f64>,
+        #[arg(long, value_delimiter = ',')]
+        losses: Vec<f64>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     Version,
 }
 
@@ -336,6 +352,64 @@ fn main() -> anyhow::Result<()> {
                 },
                 "params": {"trials": trials, "session_len": session_len,
                     "anchor_interval": anchor_interval, "rates": rates},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://datatracker.ietf.org/doc/html/draft-sharif-agent-audit-trail-06",
+                        "license": "IETF draft, cited only; simulation uses no external data"}]
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["detection"])?);
+        }
+        Cmd::LossyWitnessSim {
+            seed,
+            trials,
+            session_len,
+            rates,
+            losses,
+            out,
+        } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let (mut det, mut fa, mut base) = (
+                serde_json::Map::new(),
+                serde_json::Map::new(),
+                serde_json::Map::new(),
+            );
+            for &l in &losses {
+                let (mut dm, mut fm, mut bm) = (
+                    serde_json::Map::new(),
+                    serde_json::Map::new(),
+                    serde_json::Map::new(),
+                );
+                for &r in &rates {
+                    let c =
+                        provenancepack::lossywitness::simulate(session_len, r, l, trials, &mut rng);
+                    dm.insert(r.to_string(), c.detection.into());
+                    fm.insert(r.to_string(), c.false_alarm.into());
+                    bm.insert(r.to_string(), c.baseline.into());
+                }
+                det.insert(l.to_string(), dm.into());
+                fa.insert(l.to_string(), fm.into());
+                base.insert(l.to_string(), bm.into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "detection": {
+                    "count_witness_by_loss_and_rate": det,
+                    "false_alarm_by_loss_and_rate": fa,
+                    "baseline_by_loss_and_rate": base
+                },
+                "params": {"trials": trials, "session_len": session_len,
+                    "rates": rates, "losses": losses},
                 "provenance": {
                     "started_at": started,
                     "seeds": [seed],

@@ -35,3 +35,15 @@ Falsifier: chain-only or chain-plus-anchor detection above 0.0 at any omission r
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per rate; the chain is built over the records actually appended, so omissions are invisible to verification.
 
 Outcome (appended after the run): count-witness detection at rate 0.02 is 0.55485 (within 0.52 to 0.59, holds); chain-only and chain-plus-anchor detection are 0.0 at all four rates; the swap variant leaves the count witness at 0.0. Falsifier did not fire.
+
+## 2026-11-30T23:47:33Z lossy-witness-sim proposal:024fa2b65df8d0b007035e1a444fc5c9a978583ebdedb80c391cf7fc7c8e52e3
+
+Hypothesis: for sessions of 40 records with each record omitted before append at rate 0.02, a count witness that independently misses each record with probability 0.01 flags a session with omissions only when its missed count differs from the omitted count, so detection falls from 0.554 (lossless witness) to about 0.448 of sessions, and the witness raises a false alarm on about 0.331 of sessions with no omissions (1-0.99^40).
+
+Metric: /detection/count_witness_by_loss_and_rate/0.01/0.02 in results/1277-lossy-witness.json. Expected: about 0.448, range 0.41 to 0.49.
+
+Falsifier: detection at witness loss 0.01 and omission rate 0.02 outside 0.41 to 0.49 over 20000 trials, or a false-alarm rate at witness loss 0.01 outside 0.30 to 0.36, or any detection above 0.0 for the detect-nothing baseline.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per (loss, rate) cell. Detection is the fraction of all sessions that have omissions and are flagged; false alarm is the fraction of sessions with no omissions that are flagged.
+
+Outcome (appended after the run): detection at witness loss 0.01 and rate 0.02 is 0.4482 (within 0.41 to 0.49, holds); the lossless witness at rate 0.02 gives 0.55985; false alarm at loss 0.01 across rates 0.005 to 0.05 is 0.32762851183903813 to 0.3364019946298427, with 0.3282391531236022 at rate 0.01 (within 0.30 to 0.36, holds); the baseline is 0.0. Falsifier did not fire.

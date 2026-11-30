@@ -8,6 +8,7 @@
 //! absolute claim when the bank has fewer than 100 documents (§4).
 
 pub mod http;
+pub mod lossywitness;
 pub mod omission;
 pub mod truncation;
 
