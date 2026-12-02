@@ -98,6 +98,20 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of the share of fixed-size tail cuts left
+    /// undetected with no anchor, a periodic anchor and a per-record anchor.
+    TruncationShareSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        chain_len: usize,
+        #[arg(long)]
+        cut_len: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of per-session detection of records omitted
     /// before append, by chain, anchor and record-count witness.
     OmissionSim {
@@ -307,6 +321,54 @@ fn main() -> anyhow::Result<()> {
                     &doc["detection"]["undetected_suffix_mean_by_interval"]
                 )?
             );
+        }
+        Cmd::TruncationShareSim {
+            seed,
+            trials,
+            chain_len,
+            cut_len,
+            out,
+        } => {
+            use provenancepack::truncation::undetected_share;
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let mut by = serde_json::Map::new();
+            for (name, iv) in [
+                ("none", None),
+                ("periodic_100", Some(100)),
+                ("per_record", Some(1)),
+            ] {
+                let m = undetected_share(chain_len, cut_len, iv, trials, &mut rng);
+                by.insert(name.to_string(), m.into());
+            }
+            let mut by_k = serde_json::Map::new();
+            for k in [1usize, 10, 50, 100, 150] {
+                let m = undetected_share(chain_len, k, Some(100), trials, &mut rng);
+                by_k.insert(k.to_string(), m.into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "truncation": {
+                    "undetected_share_by_anchor": by,
+                    "periodic_100_share_by_cut_len": by_k
+                },
+                "params": {"trials": trials, "chain_len": chain_len, "cut_len": cut_len},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://arxiv.org/abs/2609.01931",
+                        "license": "arXiv preprint, cited only; simulation uses no external data"}]
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["truncation"])?);
         }
         Cmd::OmissionSim {
             seed,

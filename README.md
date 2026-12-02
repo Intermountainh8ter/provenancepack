@@ -66,6 +66,14 @@ evidence; a reusable, documented tool would be cited.
   witness, and raises a false alarm on 0.3282391531236022 of sessions with no omissions
   (at rate 0.01). The pre-registered range of 0.41 to 0.49 holds.
 
+- `truncation-share-sim`: model-free seeded simulation of the share of
+  fixed-size tail cuts left undetected (iter 1455,
+  `results/1455-truncation-share.json`). With a 1000-entry chain and a cut of
+  10 records at a random length, the undetected share is 1.0 with no anchor,
+  0.9051 with an anchor every 100 entries and 0.0 with a per-record anchor.
+  The periodic share is 0.5273 at a cut of 50 records and 0.0 at 100. The
+  pre-registered range of 0.87 to 0.93 holds.
+
 Not in this commit (openly tracked):
 
 - `provenancepack probe --model <endpoint> --document <path>` end-to-end

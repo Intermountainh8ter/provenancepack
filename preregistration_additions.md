@@ -47,3 +47,15 @@ Falsifier: detection at witness loss 0.01 and omission rate 0.02 outside 0.41 to
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per (loss, rate) cell. Detection is the fraction of all sessions that have omissions and are flagged; false alarm is the fraction of sessions with no omissions that are flagged.
 
 Outcome (appended after the run): detection at witness loss 0.01 and rate 0.02 is 0.4482 (within 0.41 to 0.49, holds); the lossless witness at rate 0.02 gives 0.55985; false alarm at loss 0.01 across rates 0.005 to 0.05 is 0.32762851183903813 to 0.3364019946298427, with 0.3282391531236022 at rate 0.01 (within 0.30 to 0.36, holds); the baseline is 0.0. Falsifier did not fire.
+
+## 2026-12-02T01:11:16Z truncation-share-sim proposal:66cd23e59c2862812251d6faece44cb1c43ac4ceec016e02fc68d9ad758b6304
+
+Hypothesis: on a 1000-entry chain with a tail cut of k=10 records at a random chain length, chain verification alone leaves 1.0 of cuts undetected, a periodic anchor every 100 entries leaves about 0.90 undetected, and a per-record anchor leaves 0.0; the periodic share falls linearly in k and reaches 0.0 at k>=100.
+
+Metric: /truncation/undetected_share_by_anchor/periodic_100 in results/1455-truncation-share.json. Expected: about 0.90, range 0.87 to 0.93.
+
+Falsifier: periodic_100 share at k=10 outside 0.87 to 0.93 over 20000 trials at seed 7, no-anchor share below 1.0, or per-record-anchor share above 0.0.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per cell; the cut length is uniform over the lengths at which a cut of k records is possible.
+
+Outcome (appended after the run): periodic_100 share at k=10 is 0.9051 (within 0.87 to 0.93, holds); no-anchor share is 1.0 and per-record-anchor share is 0.0. The periodic share by cut length is 0.98975 at k=1, 0.9093 at k=10, 0.5273 at k=50 and 0.0 at k=100 and k=150. Falsifier did not fire.

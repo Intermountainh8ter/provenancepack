@@ -63,9 +63,51 @@ pub fn mean_undetected_suffix(
     total as f64 / trials as f64
 }
 
+/// Share of tail cuts of `cut_len` records left undetected when the chain is
+/// cut at a uniformly random length in `cut_len + 1..=chain_len`. `interval`
+/// of `None` means no external anchor (chain verification only).
+pub fn undetected_share(
+    chain_len: usize,
+    cut_len: usize,
+    interval: Option<usize>,
+    trials: usize,
+    rng: &mut Xorshift64,
+) -> f64 {
+    let span = chain_len - cut_len;
+    let mut undetected = 0usize;
+    for _ in 0..trials {
+        let chain = build_chain(chain_len, rng);
+        let len = cut_len + 1 + ((rng.next_f64() * span as f64) as usize).min(span - 1);
+        let a = interval.map_or_else(Vec::new, |n| anchors(&chain, n, len));
+        if verifies(&chain[..len - cut_len], &a) {
+            undetected += 1;
+        }
+    }
+    undetected as f64 / trials as f64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn share_no_anchor_is_one_per_record_is_zero() {
+        let mut r = Xorshift64::new(7);
+        assert_eq!(undetected_share(200, 10, None, 100, &mut r), 1.0);
+        assert_eq!(undetected_share(200, 10, Some(1), 100, &mut r), 0.0);
+    }
+
+    #[test]
+    fn share_periodic_is_seeded_and_near_expected() {
+        let a = undetected_share(500, 10, Some(100), 2000, &mut Xorshift64::new(7));
+        let b = undetected_share(500, 10, Some(100), 2000, &mut Xorshift64::new(7));
+        assert_eq!(a, b);
+        assert!((0.85..0.95).contains(&a));
+        assert_eq!(
+            undetected_share(500, 100, Some(100), 200, &mut Xorshift64::new(7)),
+            0.0
+        );
+    }
 
     #[test]
     fn suffix_equals_entries_after_last_anchor() {

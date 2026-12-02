@@ -1,0 +1,36 @@
+{
+  "params": {
+    "chain_len": 1000,
+    "cut_len": 10,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack truncation-share-sim --seed 7 --trials 20000 --chain-len 1000 --cut-len 10 --out results/1455-truncation-share.json",
+    "data_sources": [
+      {
+        "license": "arXiv preprint, cited only; simulation uses no external data",
+        "url": "https://arxiv.org/abs/2609.01931"
+      }
+    ],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T01:11:19Z",
+    "wall_s": 1.035641139
+  },
+  "truncation": {
+    "periodic_100_share_by_cut_len": {
+      "1": 0.98975,
+      "10": 0.9093,
+      "100": 0.0,
+      "150": 0.0,
+      "50": 0.5273
+    },
+    "undetected_share_by_anchor": {
+      "none": 1.0,
+      "per_record": 0.0,
+      "periodic_100": 0.9051
+    }
+  }
+}
