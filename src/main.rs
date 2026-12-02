@@ -112,6 +112,20 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of the undetected share of a fixed-size tail cut
+    /// as the external anchor interval varies.
+    TruncationIntervalSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        chain_len: usize,
+        #[arg(long)]
+        cut_len: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of per-session detection of records omitted
     /// before append, by chain, anchor and record-count witness.
     OmissionSim {
@@ -362,6 +376,42 @@ fn main() -> anyhow::Result<()> {
                     "wall_s": t0.elapsed().as_secs_f64(),
                     "data_sources": [{"url": "https://arxiv.org/abs/2609.01931",
                         "license": "arXiv preprint, cited only; simulation uses no external data"}]
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["truncation"])?);
+        }
+        Cmd::TruncationIntervalSim {
+            seed,
+            trials,
+            chain_len,
+            cut_len,
+            out,
+        } => {
+            use provenancepack::truncation::undetected_share;
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let mut by = serde_json::Map::new();
+            for iv in [10usize, 25, 50, 100, 200, 500] {
+                let m = undetected_share(chain_len, cut_len, Some(iv), trials, &mut rng);
+                by.insert(iv.to_string(), m.into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "truncation": {"undetected_share_by_interval": by},
+                "params": {"trials": trials, "chain_len": chain_len, "cut_len": cut_len},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://docs.typo3.org/p/netresearch/nr-vault/0.15/en-us/Developer/Adr/ADR-023-AuditHashChainHmac.html",
+                        "license": "cited only; simulation uses no external data"}]
                 }
             });
             if let Some(dir) = out.parent() {

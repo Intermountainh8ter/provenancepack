@@ -1,0 +1,32 @@
+{
+  "params": {
+    "chain_len": 1000,
+    "cut_len": 10,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack truncation-interval-sim --seed 7 --trials 20000 --chain-len 1000 --cut-len 10 --out results/1462-truncation-interval.json",
+    "data_sources": [
+      {
+        "license": "cited only; simulation uses no external data",
+        "url": "https://docs.typo3.org/p/netresearch/nr-vault/0.15/en-us/Developer/Adr/ADR-023-AuditHashChainHmac.html"
+      }
+    ],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T01:35:51Z",
+    "wall_s": 3.6859080669999997
+  },
+  "truncation": {
+    "undetected_share_by_interval": {
+      "10": 0.0,
+      "100": 0.9064,
+      "200": 0.95935,
+      "25": 0.60265,
+      "50": 0.7993,
+      "500": 0.98925
+    }
+  }
+}

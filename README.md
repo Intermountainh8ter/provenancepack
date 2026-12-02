@@ -74,6 +74,13 @@ evidence; a reusable, documented tool would be cited.
   The periodic share is 0.5273 at a cut of 50 records and 0.0 at 100. The
   pre-registered range of 0.87 to 0.93 holds.
 
+- `truncation-interval-sim`: model-free seeded simulation of the undetected
+  share of a 10-record tail cut as the anchor interval varies (iter 1462,
+  `results/1462-truncation-interval.json`). On a 1000-entry chain the share is
+  0.0 at interval 10, 0.60265 at 25, 0.7993 at 50, 0.9064 at 100, 0.95935 at
+  200 and 0.98925 at 500. The pre-registered range of 0.77 to 0.83 at
+  interval 50 holds.
+
 Not in this commit (openly tracked):
 
 - `provenancepack probe --model <endpoint> --document <path>` end-to-end

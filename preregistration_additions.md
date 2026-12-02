@@ -59,3 +59,15 @@ Falsifier: periodic_100 share at k=10 outside 0.87 to 0.93 over 20000 trials at 
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per cell; the cut length is uniform over the lengths at which a cut of k records is possible.
 
 Outcome (appended after the run): periodic_100 share at k=10 is 0.9051 (within 0.87 to 0.93, holds); no-anchor share is 1.0 and per-record-anchor share is 0.0. The periodic share by cut length is 0.98975 at k=1, 0.9093 at k=10, 0.5273 at k=50 and 0.0 at k=100 and k=150. Falsifier did not fire.
+
+## 2026-12-02T01:35:48Z truncation-interval-sim proposal:667b3615e752d50a1ec1000bb7e3cfcff7e2ed4d5e38f53e65f1b40bb07a5cbc
+
+Hypothesis: on a 1000-entry chain with a 10-record tail cut at a random chain length, the undetected share falls with a smaller anchor interval as roughly 1 - 10/interval: about 0.80 at interval 50, 0.0 at interval 10, and above 0.97 at interval 500.
+
+Metric: /truncation/undetected_share_by_interval/50 in results/1462-truncation-interval.json. Expected: about 0.80, range 0.77 to 0.83.
+
+Falsifier: share at interval 50 outside 0.77 to 0.83 over 20000 trials at seed 7, share at interval 10 above 0.0, or the shares not monotone non-decreasing in interval across 10, 25, 50, 100, 200, 500.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per interval; the cut length is fixed at 10 records and the chain length is uniform over the lengths at which the cut is possible.
+
+Outcome (appended after the run): share at interval 50 is 0.7993 (within 0.77 to 0.83, holds); share at interval 10 is 0.0; shares by interval are 0.60265 at 25, 0.9064 at 100, 0.95935 at 200 and 0.98925 at 500, monotone non-decreasing. Falsifier did not fire.

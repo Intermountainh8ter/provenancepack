@@ -110,6 +110,14 @@ mod tests {
     }
 
     #[test]
+    fn share_rises_with_interval_and_is_zero_at_cut_len() {
+        let at = |iv| undetected_share(500, 10, Some(iv), 1500, &mut Xorshift64::new(7));
+        assert_eq!(at(10), 0.0);
+        assert!(at(25) <= at(50) && at(50) <= at(200));
+        assert!((0.7..0.9).contains(&at(50)));
+    }
+
+    #[test]
     fn suffix_equals_entries_after_last_anchor() {
         let chain = build_chain(300, &mut Xorshift64::new(3));
         assert_eq!(undetected_suffix(&chain, 100, 250), 50);
