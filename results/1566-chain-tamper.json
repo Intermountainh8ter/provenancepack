@@ -1,0 +1,20 @@
+{
+  "params": {
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack chain-tamper --seed 7 --trials 20000 --out results/1566-chain-tamper.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T10:28:47Z",
+    "wall_s": 0.033644814
+  },
+  "tamper": {
+    "detected_fraction_full_chain": 1.0,
+    "detected_fraction_manifest_only": 1.0,
+    "detected_fraction_weight_file": 1.0
+  }
+}

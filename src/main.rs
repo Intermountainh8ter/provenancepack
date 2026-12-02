@@ -126,6 +126,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of one-byte tampers across a three-stage record
+    /// chain under manifest-only, weight-file and full-chain verifiers.
+    ChainTamper {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of per-session detection of records omitted
     /// before append, by chain, anchor and record-count witness.
     OmissionSim {
@@ -419,6 +429,34 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["truncation"])?);
+        }
+        Cmd::ChainTamper { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let d = provenancepack::chaintamper::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "tamper": {
+                    "detected_fraction_manifest_only": d.manifest_only,
+                    "detected_fraction_weight_file": d.weight_file,
+                    "detected_fraction_full_chain": d.full_chain,
+                },
+                "params": {"trials": trials},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["tamper"])?);
         }
         Cmd::OmissionSim {
             seed,

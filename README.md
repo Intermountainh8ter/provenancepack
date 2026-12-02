@@ -50,6 +50,13 @@ evidence; a reusable, documented tool would be cited.
   at N=100, 4.5416 at N=10 and 100.1618 at N=200. The pre-registered range of
   45 to 55 at N=100 holds.
 
+- `chain-tamper`: model-free seeded simulation of one-byte tampers across a
+  three-stage record chain (corpus root, weight hash, deployment record)
+  under manifest-only, weight-file and full-chain verifiers (iter 1566,
+  `results/1566-chain-tamper.json`). All three detect 1.0 of tampers over
+  20000 trials, because each stage hash is chained on the previous one. The
+  pre-registered range of 0.30 to 0.36 for manifest-only is refuted (1.0).
+
 - `omission-sim`: model-free seeded simulation of records dropped before
   append (iter 1275, `results/1275-omission-witness.json`). With sessions of
   40 records and an anchor every 8 entries, chain verification alone and

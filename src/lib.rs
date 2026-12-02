@@ -7,6 +7,7 @@
 //! p-value < 0.05 (pre-reg §3). The repo refuses to publish an
 //! absolute claim when the bank has fewer than 100 documents (§4).
 
+pub mod chaintamper;
 pub mod http;
 pub mod lossywitness;
 pub mod omission;

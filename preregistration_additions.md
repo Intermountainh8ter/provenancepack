@@ -71,3 +71,15 @@ Falsifier: share at interval 50 outside 0.77 to 0.83 over 20000 trials at seed 7
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per interval; the cut length is fixed at 10 records and the chain length is uniform over the lengths at which the cut is possible.
 
 Outcome (appended after the run): share at interval 50 is 0.7993 (within 0.77 to 0.83, holds); share at interval 10 is 0.0; shares by interval are 0.60265 at 25, 0.9064 at 100, 0.95935 at 200 and 0.98925 at 500, monotone non-decreasing. Falsifier did not fire.
+
+## 2026-12-02T10:28:33Z chain-tamper proposal:f9a7f6597455d89257b5f3a1b61fc8c97e909ad83556becc999b2f9beae1f019
+
+Hypothesis: with one-byte tampers applied uniformly across the three stages of a seeded record chain (corpus leaves, weight file, deployment record) over 20000 trials, a manifest-only verifier (re-hashes only the manifest-resident deployment record) detects between 0.30 and 0.36 of tampers, a weight-file verifier detects about two thirds, and the full-chain verifier detects 1.0.
+
+Metric: /tamper/detected_fraction_manifest_only in results/1566-chain-tamper.json. Expected: about 0.333, range 0.30 to 0.36.
+
+Falsifier: manifest-only detected fraction outside 0.30 to 0.36, or a full-chain detected fraction below 1.0.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials. Each trial builds three byte artifacts from the seeded generator, records their hashes (corpus Merkle-style root, weight hash chained on the root, deployment record chained on the weight hash), picks a stage uniformly and flips one random byte. A verifier detects a tamper when a hash it recomputes differs from the recorded one. The stage coverage of each verifier is a design choice of this simulation, so the fractions test the harness and the chaining, not a measured property of any real attestation standard.
+
+Outcome (appended after the run): manifest-only detected fraction is 1.0 (outside 0.30 to 0.36, the falsifier fired); weight-file is 1.0 and full-chain is 1.0. Because each stage hash is chained on the previous one, a tamper in any stage changes the deployment-record hash that the manifest-only verifier recomputes, so the one-third prediction, which assumed independent stages, is refuted for a chained design.
