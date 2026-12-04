@@ -179,3 +179,15 @@ Falsifier: a strict false-reject rate outside 0.48 to 0.52, or a normalised-veri
 Method: model-free simulation, own xorshift64* PRNG, seed 7. Artifacts are abstract (body bytes plus a timestamp field); this is a design choice that tests the harness, not any real archive format. This section is written before the run, and reruns the section reverted at iter 1748.
 
 Outcome (appended after the run): strict false-reject rate is 0.5042 (within 0.48 to 0.52, holds). Normalised false-reject rate is 0.0. A tamper confined to the timestamp field is detected at 0.0 by the normalised verifier (undetected share 1.0) and at 1.0 by the strict verifier; a body tamper is detected at 1.0 by both. Falsifier did not fire.
+
+## 2026-12-04T19:26:24Z identity-sim proposal:ec71f6287a9e52e2ff3dbddf64c56b757128e3119616ff71dded1fb227f30d51
+
+Hypothesis: with 0.6 of legitimate builds signed through a reusable workflow and 0.3 of impostor bundles carrying a fork or tag ref that matches a wildcard ref pattern, a caller-pinned policy falsely rejects about 0.6 of legitimate builds (0.57 to 0.63 over 20000 trials) and the wildcard policy falsely accepts about 0.3 of impostors (0.28 to 0.32) with false reject 0.0, while a called-workflow-pinned policy has false reject 0.0 and false accept 0.0.
+
+Metric: /false_accept_rate/wildcard in results/1758-identity-sim.json. Expected: between 0.28 and 0.32.
+
+Falsifier: wildcard false-accept rate outside 0.28 to 0.32, or caller-pinned false-reject outside 0.57 to 0.63, or any false accept under the called-workflow-pinned policy.
+
+Method: model-free simulation, own xorshift64* PRNG, seed 7. Identities are abstract words (signer workflow, ref kind); this is a design choice that tests the harness, not any real Sigstore or GitHub certificate format. This section is written before the run.
+
+Outcome (appended after the run): wildcard false-accept rate is 0.29275 (within 0.28 to 0.32, holds). Caller-pinned false-reject rate is 0.59385 (within 0.57 to 0.63, holds); wildcard false-reject rate is 0.0. The called-workflow-pinned policy has false-reject 0.0 and false-accept 0.0, and caller-pinned false-accept is 0.0. Falsifier did not fire. Note: in the simulation a build with no reusable workflow is its own called workflow; the first draft of the code omitted this and was corrected before the reported run.

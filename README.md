@@ -81,6 +81,14 @@ evidence; a reusable, documented tool would be cited.
   detects 0.0 of tampers confined to the timestamp field (strict: 1.0) and 1.0
   of body tampers. The pre-registered range of 0.48 to 0.52 holds.
 
+- `identity-sim`: model-free seeded simulation of signer-identity policies
+  (iter 1758, `results/1758-identity-sim.json`). With 0.6 of legitimate builds
+  signed through a reusable workflow and 0.3 of impostors carrying a ref that
+  matches a wildcard pattern, a caller-pinned policy falsely rejects 0.59385
+  of legitimate builds, the wildcard policy falsely accepts 0.29275 of
+  impostors, and a called-workflow-pinned policy has 0.0 false reject and 0.0
+  false accept. The pre-registered range of 0.28 to 0.32 holds.
+
 - `grace-sim`: model-free seeded simulation of a grace window, the tolerated
   delay between creation and timestamp anchoring (iter 1726,
   `results/1726-grace-sim.json`). With lognormal honest delays (median 60 s,

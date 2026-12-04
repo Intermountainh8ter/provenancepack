@@ -176,6 +176,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of signer-identity policies: false reject of
+    /// legitimate builds and false accept of impostors.
+    IdentitySim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of a k-of-n witness quorum under independent
     /// outage: blocked-release rate and colluders needed, by k.
     QuorumSim {
@@ -692,6 +702,41 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["false_reject_rate"])?);
+        }
+        Cmd::IdentitySim { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let r = provenancepack::identitysim::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "false_reject_rate": {
+                    "caller_pinned": r.false_reject[0],
+                    "called_pinned": r.false_reject[1],
+                    "wildcard": r.false_reject[2],
+                },
+                "false_accept_rate": {
+                    "caller_pinned": r.false_accept[0],
+                    "called_pinned": r.false_accept[1],
+                    "wildcard": r.false_accept[2],
+                },
+                "params": {"trials": trials,
+                           "reusable_share": provenancepack::identitysim::REUSABLE_SHARE,
+                           "wildcard_ref_share": provenancepack::identitysim::WILDCARD_REF_SHARE},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["false_accept_rate"])?);
         }
         Cmd::QuorumSim { seed, trials, out } => {
             let t0 = std::time::Instant::now();

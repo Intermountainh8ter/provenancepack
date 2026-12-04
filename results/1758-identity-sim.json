@@ -1,0 +1,27 @@
+{
+  "false_accept_rate": {
+    "called_pinned": 0.0,
+    "caller_pinned": 0.0,
+    "wildcard": 0.29275
+  },
+  "false_reject_rate": {
+    "called_pinned": 0.0,
+    "caller_pinned": 0.59385,
+    "wildcard": 0.0
+  },
+  "params": {
+    "reusable_share": 0.6,
+    "trials": 20000,
+    "wildcard_ref_share": 0.3
+  },
+  "provenance": {
+    "command": "provenancepack identity-sim --seed 7 --trials 20000 --out results/1758-identity-sim.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T19:26:36Z",
+    "wall_s": 0.003047348
+  }
+}

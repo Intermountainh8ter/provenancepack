@@ -20,6 +20,7 @@ pub mod verifyops;
 pub mod gracesim;
 pub mod quorumsim;
 pub mod rebuildsim;
+pub mod identitysim;
 
 use serde::{Deserialize, Serialize};
 
