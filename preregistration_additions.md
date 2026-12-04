@@ -119,3 +119,15 @@ Falsifier: linear localisation mean at length 1024 outside 500 to 525 at seed 7 
 Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7; lengths 64, 256, 1024 and 4096. The checkpointed cost model (one evaluation per segment checkpoint with early exit, then a linear in-segment scan) is a design choice of this simulation, so the counts test the harness, not any real log format. The checkpointed figure of about 48 is a secondary prediction and is not the pre-registered metric.
 
 Outcome (appended after the run): linear localisation mean at length 1024 is 514.3158 (within 500 to 525, holds); full verification of an unedited chain costs 1024. The checkpointed mean at length 1024 is 33.0426, so the secondary prediction of about 48 is refuted under this cost model. Falsifier did not fire.
+
+## 2026-12-04T15:52:28Z merkle-ops proposal:16a2ecd7e8ad3d4e76e64650abf84e60e2d2e12ef666cb945c63c3b31323d7b2
+
+Hypothesis: at 1024 entries a Merkle inclusion proof for one entry costs exactly 11 hash evaluations (1 leaf hash plus 10 siblings), versus a mean of about 514 for a linear hash-chain check of one entry to the head; Merkle edit localisation by subtree descent costs a mean of at most 25 evaluations, below the checkpointed chain mean of 33.0426 from results/1712-verify-ops.json; full verification of an unedited Merkle tree costs 2047 evaluations, about twice the chain's 1024.
+
+Metric: /merkle/by_chain_length/1024/single_entry_hashes in results/1715-merkle-ops.json. Expected: exactly 11; chain single-entry mean between 500 and 525.
+
+Falsifier: single_entry_hashes at length 1024 differs from 11, or Merkle localise mean at 1024 exceeds 33.0426, or full Merkle verification differs from 2047.
+
+Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7, 20000 trials; lengths 64, 256, 1024 and 4096 (perfect binary trees). Localisation cost model (one authentication evaluation per level plus one leaf rehash, cached current node hashes) is a design choice of this simulation, so the counts test the harness, not any real log format.
+
+Outcome (appended after the run): single_entry_hashes at length 1024 is 11 (holds); chain single-entry mean is 510.6842 (within 500 to 525); Merkle localise mean is 11.0, below the checkpointed chain mean of 33.0426; full Merkle verification costs 2047 against 1024 for the chain. Falsifier did not fire.

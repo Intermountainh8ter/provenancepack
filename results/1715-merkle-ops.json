@@ -1,0 +1,51 @@
+{
+  "merkle": {
+    "by_chain_length": {
+      "1024": {
+        "chain_full": 1024,
+        "chain_single_mean": 510.6842,
+        "full_verify_hashes": 2047,
+        "localise_correct_share": 1.0,
+        "localise_mean": 11.0,
+        "single_entry_hashes": 11
+      },
+      "256": {
+        "chain_full": 256,
+        "chain_single_mean": 128.296,
+        "full_verify_hashes": 511,
+        "localise_correct_share": 1.0,
+        "localise_mean": 9.0,
+        "single_entry_hashes": 9
+      },
+      "4096": {
+        "chain_full": 4096,
+        "chain_single_mean": 2038.6318,
+        "full_verify_hashes": 8191,
+        "localise_correct_share": 1.0,
+        "localise_mean": 13.0,
+        "single_entry_hashes": 13
+      },
+      "64": {
+        "chain_full": 64,
+        "chain_single_mean": 32.72265,
+        "full_verify_hashes": 127,
+        "localise_correct_share": 1.0,
+        "localise_mean": 7.0,
+        "single_entry_hashes": 7
+      }
+    }
+  },
+  "params": {
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack merkle-ops --seed 7 --trials 20000 --out results/1715-merkle-ops.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T15:52:34Z",
+    "wall_s": 3.535883885
+  }
+}

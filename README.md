@@ -123,3 +123,11 @@ MIT. See `LICENSE`.
   rate 0.05, 0.4103 at 0.20 and 0.2418 at 0.30. The pre-registered range of
   0.64 to 0.67 holds.
 
+
+- `merkle-ops`: model-free seeded count of hash evaluations for a Merkle tree
+  versus the hash chain (iter 1715, `results/1715-merkle-ops.json`). At chain
+  length 1024 over 20000 trials a Merkle inclusion proof for one entry costs 11
+  hash evaluations, against a mean of 510.6842 for a linear chain check of one
+  entry to the head; Merkle edit localisation costs a mean of 11.0 and full
+  Merkle verification costs 2047, against 1024 for the chain. The
+  pre-registered value of 11 holds.

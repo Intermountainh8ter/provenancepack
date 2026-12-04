@@ -13,7 +13,7 @@ pub const LENGTHS: [usize; 4] = [64, 256, 1024, 4096];
 pub const CHECKPOINT_EVERY: usize = 32;
 const PAYLOAD_LEN: usize = 16;
 
-fn fold(seed: u64, bytes: &[u8], evals: &mut u64) -> u64 {
+pub fn fold(seed: u64, bytes: &[u8], evals: &mut u64) -> u64 {
     *evals += 1;
     let mut h = seed ^ 0xCBF2_9CE4_8422_2325;
     for &b in bytes {
