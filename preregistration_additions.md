@@ -107,3 +107,15 @@ Falsifier: chain-link detect rate outside 0.92 to 0.945 at seed 7 over 20000 tri
 Method: model-free Monte Carlo with the own xorshift64* PRNG, seed 7. The simulation tests the harness and the chaining, not a measured property of any real attestation standard.
 
 Outcome (appended after the run): chain-link detect rate is 0.931 (within 0.92 to 0.945, holds); per-record self-check is 0.0. By edit type the chain-link rate is 1.0 for swap-in, 1.0 for reorder and 0.7924187725631769 for drop. Falsifier did not fire.
+
+## 2026-12-04T15:35:46Z verify-ops proposal:6515a340c66c37da6636b94996ebf1ac94b9d957ea4f2a27b8f4c6fd03fbacbe
+
+Hypothesis: on hash-linked chains of 1024 records with one record edited at a uniformly random position over 20000 seeded trials, a linear early-exit verifier localises the edit after about half the chain in hash evaluations, a full verification of an unedited chain costs exactly 1024 hash evaluations, and a checkpointed verifier with a checkpoint every 32 records localises the edit in a mean of about 48 hash evaluations.
+
+Metric: /verify_ops/by_chain_length/1024/localise_linear_mean in results/1712-verify-ops.json. Expected: about 512, range 500 to 525; full verification of an unedited chain exactly 1024.
+
+Falsifier: linear localisation mean at length 1024 outside 500 to 525 at seed 7 over 20000 trials, or full verification of an unedited chain costing other than 1024 hash evaluations.
+
+Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7; lengths 64, 256, 1024 and 4096. The checkpointed cost model (one evaluation per segment checkpoint with early exit, then a linear in-segment scan) is a design choice of this simulation, so the counts test the harness, not any real log format. The checkpointed figure of about 48 is a secondary prediction and is not the pre-registered metric.
+
+Outcome (appended after the run): linear localisation mean at length 1024 is 514.3158 (within 500 to 525, holds); full verification of an unedited chain costs 1024. The checkpointed mean at length 1024 is 33.0426, so the secondary prediction of about 48 is refuted under this cost model. Falsifier did not fire.

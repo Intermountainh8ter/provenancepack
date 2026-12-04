@@ -14,6 +14,7 @@ pub mod lossywitness;
 pub mod manifestinputs;
 pub mod omission;
 pub mod truncation;
+pub mod verifyops;
 
 use serde::{Deserialize, Serialize};
 

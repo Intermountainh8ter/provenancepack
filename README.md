@@ -73,6 +73,15 @@ evidence; a reusable, documented tool would be cited.
   witness, and raises a false alarm on 0.3282391531236022 of sessions with no omissions
   (at rate 0.01). The pre-registered range of 0.41 to 0.49 holds.
 
+- `verify-ops`: model-free seeded count of hash evaluations to verify a valid
+  hash-linked chain and to localise one edited record (iter 1712,
+  `results/1712-verify-ops.json`). At chain length 1024 over 20000 trials a
+  linear early-exit verifier localises the edit in a mean of 514.3158
+  evaluations and a full verification of an unedited chain costs 1024; a
+  checkpointed verifier (checkpoint every 32 records) needs 33.0426. The
+  pre-registered range of 500 to 525 holds; the secondary prediction of about
+  48 for the checkpointed verifier is refuted under this cost model.
+
 - `chain-edit`: model-free seeded simulation of swap-in, drop and adjacent
   reorder edits on a five-stage hash-linked chain (iter 1708,
   `results/1708-chain-edit.json`). Over 20000 trials the chain-link verifier

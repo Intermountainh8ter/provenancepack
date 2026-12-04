@@ -1,0 +1,44 @@
+{
+  "params": {
+    "checkpoint_every": 32,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack verify-ops --seed 7 --trials 20000 --out results/1712-verify-ops.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T15:35:52Z",
+    "wall_s": 1.5732448959999998
+  },
+  "verify_ops": {
+    "by_chain_length": {
+      "1024": {
+        "full_unedited": 1024,
+        "localise_checkpointed_mean": 33.0426,
+        "localise_correct_share": 1.0,
+        "localise_linear_mean": 514.3158
+      },
+      "256": {
+        "full_unedited": 256,
+        "localise_checkpointed_mean": 20.90175,
+        "localise_correct_share": 1.0,
+        "localise_linear_mean": 128.704
+      },
+      "4096": {
+        "full_unedited": 4096,
+        "localise_checkpointed_mean": 81.42715,
+        "localise_correct_share": 1.0,
+        "localise_linear_mean": 2058.3682
+      },
+      "64": {
+        "full_unedited": 64,
+        "localise_checkpointed_mean": 17.96335,
+        "localise_correct_share": 1.0,
+        "localise_linear_mean": 32.27735
+      }
+    }
+  }
+}

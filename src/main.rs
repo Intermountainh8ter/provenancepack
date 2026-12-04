@@ -146,6 +146,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation counting hash evaluations to verify and localise
+    /// one edited record on a hash-linked chain, by chain length.
+    VerifyOps {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of one-byte tampers across a three-stage record
     /// chain under manifest-only, weight-file and full-chain verifiers.
     ChainTamper {
@@ -516,6 +526,43 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["detection"])?);
+        }
+        Cmd::VerifyOps { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let rs = provenancepack::verifyops::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let mut by_len = serde_json::Map::new();
+            for r in &rs {
+                by_len.insert(
+                    r.n.to_string(),
+                    serde_json::json!({
+                        "full_unedited": r.full_unedited,
+                        "localise_linear_mean": r.localise_linear_mean,
+                        "localise_checkpointed_mean": r.localise_checkpointed_mean,
+                        "localise_correct_share": r.localise_correct_share,
+                    }),
+                );
+            }
+            let doc = serde_json::json!({
+                "verify_ops": {"by_chain_length": by_len},
+                "params": {"trials": trials,
+                           "checkpoint_every": provenancepack::verifyops::CHECKPOINT_EVERY},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["verify_ops"])?);
         }
         Cmd::ChainTamper { seed, trials, out } => {
             let t0 = std::time::Instant::now();
