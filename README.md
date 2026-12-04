@@ -81,6 +81,13 @@ evidence; a reusable, documented tool would be cited.
   0.46655 of backdated ones. The pre-registered range of 0.50 to 0.60 is
   refuted (0.46655).
 
+- `quorum-sim`: model-free seeded simulation of a k-of-n witness policy under
+  independent per-witness outage (iter 1740, `results/1740-quorum-sim.json`).
+  With 5 witnesses each unavailable with probability 0.05 over 20000 trials,
+  an all-of-5 policy blocks 0.22625 of releases and a 3-of-5 policy blocks
+  0.0013; forging a quorum needs 5 colluders under all-of-5 and 3 under
+  3-of-5. The pre-registered range of 0.215 to 0.237 holds.
+
 - `verify-ops`: model-free seeded count of hash evaluations to verify a valid
   hash-linked chain and to localise one edited record (iter 1712,
   `results/1712-verify-ops.json`). At chain length 1024 over 20000 trials a

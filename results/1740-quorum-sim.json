@@ -1,0 +1,50 @@
+{
+  "params": {
+    "n_witnesses": 5,
+    "p_outage": 0.05,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack quorum-sim --seed 7 --trials 20000 --out results/1740-quorum-sim.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T18:07:18Z",
+    "wall_s": 0.000447163
+  },
+  "quorum_sweep": {
+    "blocked_rate_3_of_5": 0.0013,
+    "blocked_rate_all_of_n": 0.22625,
+    "by_k": [
+      {
+        "blocked_rate": 0.0,
+        "colluders_to_forge": 1,
+        "k": 1
+      },
+      {
+        "blocked_rate": 0.0001,
+        "colluders_to_forge": 2,
+        "k": 2
+      },
+      {
+        "blocked_rate": 0.0013,
+        "colluders_to_forge": 3,
+        "k": 3
+      },
+      {
+        "blocked_rate": 0.02185,
+        "colluders_to_forge": 4,
+        "k": 4
+      },
+      {
+        "blocked_rate": 0.22625,
+        "colluders_to_forge": 5,
+        "k": 5
+      }
+    ],
+    "colluders_3_of_5": 3,
+    "colluders_all_of_n": 5
+  }
+}

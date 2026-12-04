@@ -18,6 +18,7 @@ pub mod truncation;
 pub mod merkleops;
 pub mod verifyops;
 pub mod gracesim;
+pub mod quorumsim;
 
 use serde::{Deserialize, Serialize};
 

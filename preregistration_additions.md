@@ -155,3 +155,15 @@ Falsifier: a backdate acceptance rate at the honest p99 window below 0.50 or abo
 Method: model-free simulation, own xorshift64* PRNG. The adversary anchors with the same honest delay distribution, so the apparent delay is delay plus offset; this is a design choice of the simulation and tests the harness, not any real anchoring service. The window is the empirical p99 of the honest sample. This section is written before the run.
 
 Outcome (appended after the run): backdate acceptance at the honest p99 window is 0.46655 (outside 0.50 to 0.60, refuted). The empirical p99 window is 1852.0423655352124 s, below the analytic 1970 s, and honest rejection there is 0.01. At the fixed 1970 s window acceptance is 0.49835 with honest rejection 0.00875. Falsifier fired.
+
+## 2026-12-04T18:07:09Z quorum-sim proposal:2df0bceedcd7a808ee01923af0955dd4eae8671f602a7642a3fc8783f7662504
+
+Hypothesis: with n=5 witnesses each independently unavailable with probability 0.05, an all-of-5 policy blocks 0.2262 of releases (1-0.95^5) while a 3-of-5 policy blocks under 0.002, and forging a quorum needs 5 colluders under all-of-5 against 3 under 3-of-5.
+
+Metric: /quorum_sweep/blocked_rate_all_of_n in results/1740-quorum-sim.json. Expected: between 0.215 and 0.237 over 20000 trials at seed 7.
+
+Falsifier: blocked_rate_all_of_n outside 0.215 to 0.237, or the 3-of-5 blocked rate at or above 0.002.
+
+Method: model-free simulation, own xorshift64* PRNG, seed 7. Outages are independent per witness and per release; this is a design choice that tests the harness, not any real witness service. A release is blocked when fewer than k witnesses are available; forging needs k colluding witnesses. This section is written before the run.
+
+Outcome (appended after the run): all-of-5 blocked rate is 0.22625 (within 0.215 to 0.237, holds). The 3-of-5 blocked rate is 0.0013 (below 0.002, holds). Colluders needed to forge are 5 under all-of-5 and 3 under 3-of-5. Falsifier did not fire.

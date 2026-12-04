@@ -166,6 +166,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of a k-of-n witness quorum under independent
+    /// outage: blocked-release rate and colluders needed, by k.
+    QuorumSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation counting hash evaluations in a hash chain of
     /// Merkle batch roots, by batch size.
     HybridOps {
@@ -634,6 +644,47 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["grace_sweep"])?);
+        }
+        Cmd::QuorumSim { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let rs = provenancepack::quorumsim::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let by_k: Vec<serde_json::Value> = rs
+                .iter()
+                .map(|r| serde_json::json!({
+                    "k": r.k,
+                    "blocked_rate": r.blocked_rate,
+                    "colluders_to_forge": r.colluders_to_forge,
+                }))
+                .collect();
+            let n = provenancepack::quorumsim::N_WITNESSES;
+            let doc = serde_json::json!({
+                "quorum_sweep": {
+                    "blocked_rate_all_of_n": rs[n - 1].blocked_rate,
+                    "blocked_rate_3_of_5": rs[2].blocked_rate,
+                    "colluders_all_of_n": rs[n - 1].colluders_to_forge,
+                    "colluders_3_of_5": rs[2].colluders_to_forge,
+                    "by_k": by_k,
+                },
+                "params": {"trials": trials,
+                           "n_witnesses": n,
+                           "p_outage": provenancepack::quorumsim::P_OUTAGE},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["quorum_sweep"])?);
         }
         Cmd::HybridOps { seed, trials, out } => {
             let t0 = std::time::Instant::now();
