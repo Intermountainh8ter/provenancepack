@@ -95,3 +95,15 @@ Falsifier: complete share at rate 0.10 outside 0.64 to 0.67 over 20000 trials at
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per rate; rates swept 0.0, 0.05, 0.10, 0.20, 0.30. The simulation tests the harness and the binomial arithmetic, not a measured property of any real model repository.
 
 Outcome (appended after the run): complete share at rate 0.10 is 0.65365 (within 0.64 to 0.67, holds); strict-verifier accept share equals the complete share at every rate. Complete share by rate is 0.8155 at 0.05, 0.4103 at 0.20 and 0.2418 at 0.30. Falsifier did not fire.
+
+## 2026-12-04T13:59:29Z chain-edit proposal:b1e411dc9d5c577137f242b85273c45ec52f42cff0c0e1d2bbcc94c17f8de57a
+
+Hypothesis: over 20000 seeded trials on 5-stage hash-linked chains with one edit drawn uniformly from swap-in of a self-consistent foreign record, drop of a uniformly chosen stage, and adjacent reorder, the chain-link verifier detects every edit except a drop of the final stage, which no link can expose without a length anchor. A per-record self-check verifier detects none.
+
+Metric: /detection/chain_link_detect_rate in results/1708-chain-edit.json. Expected: about 0.933, range 0.92 to 0.945; per-record self-check 0.0.
+
+Falsifier: chain-link detect rate outside 0.92 to 0.945 at seed 7 over 20000 trials, or per-record self-check detect rate above 0.0.
+
+Method: model-free Monte Carlo with the own xorshift64* PRNG, seed 7. The simulation tests the harness and the chaining, not a measured property of any real attestation standard.
+
+Outcome (appended after the run): chain-link detect rate is 0.931 (within 0.92 to 0.945, holds); per-record self-check is 0.0. By edit type the chain-link rate is 1.0 for swap-in, 1.0 for reorder and 0.7924187725631769 for drop. Falsifier did not fire.

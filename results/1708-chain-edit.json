@@ -1,0 +1,28 @@
+{
+  "detection": {
+    "chain_link_detect_rate": 0.931,
+    "chain_link_detect_rate_drop": 0.7924187725631769,
+    "chain_link_detect_rate_reorder": 1.0,
+    "chain_link_detect_rate_swap_in": 1.0,
+    "self_check_detect_rate": 0.0
+  },
+  "params": {
+    "stages": 5,
+    "trials": 20000,
+    "trials_by_edit": [
+      6705,
+      6648,
+      6647
+    ]
+  },
+  "provenance": {
+    "command": "provenancepack chain-edit --seed 7 --trials 20000 --out results/1708-chain-edit.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T13:59:55Z",
+    "wall_s": 0.025464744
+  }
+}

@@ -73,6 +73,13 @@ evidence; a reusable, documented tool would be cited.
   witness, and raises a false alarm on 0.3282391531236022 of sessions with no omissions
   (at rate 0.01). The pre-registered range of 0.41 to 0.49 holds.
 
+- `chain-edit`: model-free seeded simulation of swap-in, drop and adjacent
+  reorder edits on a five-stage hash-linked chain (iter 1708,
+  `results/1708-chain-edit.json`). Over 20000 trials the chain-link verifier
+  detects 0.931 of edits (1.0 for swap-in and reorder, 0.7924187725631769 for
+  drop, where a dropped final record leaves a valid prefix) and a per-record
+  self-check detects 0.0. The pre-registered range of 0.92 to 0.945 holds.
+
 - `truncation-share-sim`: model-free seeded simulation of the share of
   fixed-size tail cuts left undetected (iter 1455,
   `results/1455-truncation-share.json`). With a 1000-entry chain and a cut of
