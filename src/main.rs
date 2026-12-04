@@ -156,6 +156,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of a grace window: honest rejection against
+    /// backdate acceptance.
+    GraceSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation counting hash evaluations in a hash chain of
     /// Merkle batch roots, by batch size.
     HybridOps {
@@ -583,6 +593,47 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["verify_ops"])?);
+        }
+        Cmd::GraceSim { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let r = provenancepack::gracesim::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let sweep: Vec<serde_json::Value> = r
+                .sweep
+                .iter()
+                .map(|w| serde_json::json!({
+                    "window_s": w.window_s,
+                    "honest_reject_rate": w.honest_reject_rate,
+                    "backdate_accept_rate": w.backdate_accept_rate,
+                }))
+                .collect();
+            let doc = serde_json::json!({
+                "grace_sweep": {
+                    "p99_window_s": r.p99_window_s,
+                    "honest_reject_rate_at_p99_window": r.at_p99.honest_reject_rate,
+                    "backdate_accept_rate_at_p99_window": r.at_p99.backdate_accept_rate,
+                    "by_window": sweep,
+                },
+                "params": {"trials": trials,
+                           "median_s": provenancepack::gracesim::MEDIAN_S,
+                           "sigma": provenancepack::gracesim::SIGMA,
+                           "max_backdate_s": provenancepack::gracesim::MAX_BACKDATE_S},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["grace_sweep"])?);
         }
         Cmd::HybridOps { seed, trials, out } => {
             let t0 = std::time::Instant::now();

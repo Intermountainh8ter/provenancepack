@@ -143,3 +143,15 @@ Falsifier: measured mean at batch size 32 below 19 or above 24 hash evaluations 
 Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7. Cost model is a design choice of this simulation; it tests the harness, not any real log format. This reruns the section reverted at iter 1717; this section is written before the run.
 
 Outcome (appended after the run): single-entry mean at batch size 32 is 22.42085 (within 19 to 24, holds). Localise mean at batch size 32 is 22.57915; at batch size 8 the single-entry mean is 68.47205 and at 128 it is 12.49715. Full verification costs 2048 at every batch size. Falsifier did not fire.
+
+## 2026-12-04T16:52:10Z grace-sim proposal:b8b00ff14faf10a1c7609a3d5d624e28810275f507850538e3ef5cf84376f08c
+
+Hypothesis: with honest anchoring delays lognormal (median 60 s, sigma 1.5) and an adversary who backdates by an offset uniform on 0 to 3600 s, a grace window set at the honest 99th percentile (about 1970 s) rejects about 1% of honest records but still accepts between 0.50 and 0.60 of backdated records.
+
+Metric: /grace_sweep/backdate_accept_rate_at_p99_window in results/1726-grace-sim.json. Expected: between 0.50 and 0.60 (about 0.55).
+
+Falsifier: a backdate acceptance rate at the honest p99 window below 0.50 or above 0.60 over 20000 trials, seed 7.
+
+Method: model-free simulation, own xorshift64* PRNG. The adversary anchors with the same honest delay distribution, so the apparent delay is delay plus offset; this is a design choice of the simulation and tests the harness, not any real anchoring service. The window is the empirical p99 of the honest sample. This section is written before the run.
+
+Outcome (appended after the run): backdate acceptance at the honest p99 window is 0.46655 (outside 0.50 to 0.60, refuted). The empirical p99 window is 1852.0423655352124 s, below the analytic 1970 s, and honest rejection there is 0.01. At the fixed 1970 s window acceptance is 0.49835 with honest rejection 0.00875. Falsifier fired.

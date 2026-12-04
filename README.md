@@ -73,6 +73,14 @@ evidence; a reusable, documented tool would be cited.
   witness, and raises a false alarm on 0.3282391531236022 of sessions with no omissions
   (at rate 0.01). The pre-registered range of 0.41 to 0.49 holds.
 
+- `grace-sim`: model-free seeded simulation of a grace window, the tolerated
+  delay between creation and timestamp anchoring (iter 1726,
+  `results/1726-grace-sim.json`). With lognormal honest delays (median 60 s,
+  sigma 1.5) and backdating uniform on 0 to 3600 s, a window at the empirical
+  honest p99 (1852.0423655352124 s) rejects 0.01 of honest records and accepts
+  0.46655 of backdated ones. The pre-registered range of 0.50 to 0.60 is
+  refuted (0.46655).
+
 - `verify-ops`: model-free seeded count of hash evaluations to verify a valid
   hash-linked chain and to localise one edited record (iter 1712,
   `results/1712-verify-ops.json`). At chain length 1024 over 20000 trials a

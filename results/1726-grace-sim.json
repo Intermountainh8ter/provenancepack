@@ -1,0 +1,55 @@
+{
+  "grace_sweep": {
+    "backdate_accept_rate_at_p99_window": 0.46655,
+    "by_window": [
+      {
+        "backdate_accept_rate": 0.0053,
+        "honest_reject_rate": 0.4978,
+        "window_s": 60.0
+      },
+      {
+        "backdate_accept_rate": 0.0526,
+        "honest_reject_rate": 0.14245,
+        "window_s": 300.0
+      },
+      {
+        "backdate_accept_rate": 0.1282,
+        "honest_reject_rate": 0.06195,
+        "window_s": 600.0
+      },
+      {
+        "backdate_accept_rate": 0.28635,
+        "honest_reject_rate": 0.02175,
+        "window_s": 1200.0
+      },
+      {
+        "backdate_accept_rate": 0.49835,
+        "honest_reject_rate": 0.00875,
+        "window_s": 1970.0
+      },
+      {
+        "backdate_accept_rate": 0.95295,
+        "honest_reject_rate": 0.0028,
+        "window_s": 3600.0
+      }
+    ],
+    "honest_reject_rate_at_p99_window": 0.01,
+    "p99_window_s": 1852.0423655352124
+  },
+  "params": {
+    "max_backdate_s": 3600.0,
+    "median_s": 60.0,
+    "sigma": 1.5,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack grace-sim --seed 7 --trials 20000 --out results/1726-grace-sim.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T16:52:17Z",
+    "wall_s": 0.002636493
+  }
+}
