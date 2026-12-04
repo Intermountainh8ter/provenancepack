@@ -83,3 +83,15 @@ Falsifier: manifest-only detected fraction outside 0.30 to 0.36, or a full-chain
 Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials. Each trial builds three byte artifacts from the seeded generator, records their hashes (corpus Merkle-style root, weight hash chained on the root, deployment record chained on the weight hash), picks a stage uniformly and flips one random byte. A verifier detects a tamper when a hash it recomputes differs from the recorded one. The stage coverage of each verifier is a design choice of this simulation, so the fractions test the harness and the chaining, not a measured property of any real attestation standard.
 
 Outcome (appended after the run): manifest-only detected fraction is 1.0 (outside 0.30 to 0.36, the falsifier fired); weight-file is 1.0 and full-chain is 1.0. Because each stage hash is chained on the previous one, a tamper in any stage changes the deployment-record hash that the manifest-only verifier recomputes, so the one-third prediction, which assumed independent stages, is refuted for a chained design.
+
+## 2026-12-04T12:33:28Z manifest-inputs-sim proposal:7afc08d7d9bd323c90c7ff05008378ac6e9908a68ddd635716ae358192a2e8cc
+
+Hypothesis: with each of four recorded-input fields (source hash, tool version, quant parameters, seed) independently omitted at rate 0.10 across 20000 seeded manifests, the share of manifests complete on all fields is about 0.656 (0.9^4) and a strict re-derivation verifier accepts exactly that share; accept-all accepts 1.0 and reject-all 0.0.
+
+Metric: /manifest/complete_share_by_missing_rate/0.10 in results/1689-manifest-inputs.json. Expected: about 0.656, range 0.64 to 0.67.
+
+Falsifier: complete share at rate 0.10 outside 0.64 to 0.67 over 20000 trials at seed 7, or strict-verifier accept share differing from the complete share.
+
+Method: model-free Monte Carlo, own xorshift64* PRNG, seed 7, 20000 trials per rate; rates swept 0.0, 0.05, 0.10, 0.20, 0.30. The simulation tests the harness and the binomial arithmetic, not a measured property of any real model repository.
+
+Outcome (appended after the run): complete share at rate 0.10 is 0.65365 (within 0.64 to 0.67, holds); strict-verifier accept share equals the complete share at every rate. Complete share by rate is 0.8155 at 0.05, 0.4103 at 0.20 and 0.2418 at 0.30. Falsifier did not fire.

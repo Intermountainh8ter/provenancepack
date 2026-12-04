@@ -1,0 +1,34 @@
+{
+  "manifest": {
+    "accept_all_share": 1.0,
+    "complete_share_by_missing_rate": {
+      "0.00": 1.0,
+      "0.05": 0.8155,
+      "0.10": 0.65365,
+      "0.20": 0.4103,
+      "0.30": 0.2418
+    },
+    "reject_all_share": 0.0,
+    "strict_accept_share_by_missing_rate": {
+      "0.00": 1.0,
+      "0.05": 0.8155,
+      "0.10": 0.65365,
+      "0.20": 0.4103,
+      "0.30": 0.2418
+    }
+  },
+  "params": {
+    "fields": 4,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack manifest-inputs-sim --seed 7 --trials 20000 --out results/1689-manifest-inputs.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T12:33:34Z",
+    "wall_s": 0.001373782
+  }
+}

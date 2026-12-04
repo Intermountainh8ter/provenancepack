@@ -126,6 +126,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of the share of manifests complete on four
+    /// recorded-input fields and accepted by a strict re-derivation verifier.
+    ManifestInputsSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of one-byte tampers across a three-stage record
     /// chain under manifest-only, weight-file and full-chain verifiers.
     ChainTamper {
@@ -429,6 +439,42 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["truncation"])?);
+        }
+        Cmd::ManifestInputsSim { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let mut complete = serde_json::Map::new();
+            let mut strict = serde_json::Map::new();
+            for rate in [0.0, 0.05, 0.10, 0.20, 0.30] {
+                let d = provenancepack::manifestinputs::simulate(trials, rate, &mut rng);
+                let key = format!("{:.2}", rate);
+                complete.insert(key.clone(), d.complete.into());
+                strict.insert(key, d.strict_accept.into());
+            }
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "manifest": {
+                    "complete_share_by_missing_rate": complete,
+                    "strict_accept_share_by_missing_rate": strict,
+                    "accept_all_share": 1.0,
+                    "reject_all_share": 0.0,
+                },
+                "params": {"trials": trials, "fields": 4},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["manifest"])?);
         }
         Cmd::ChainTamper { seed, trials, out } => {
             let t0 = std::time::Instant::now();

@@ -98,3 +98,12 @@ Not in this commit (openly tracked):
 ## License
 
 MIT. See `LICENSE`.
+- `manifest-inputs-sim`: model-free seeded simulation of the share of pack
+  manifests complete on four recorded-input fields (source hash, tool
+  version, quant parameters, seed) and accepted by a strict re-derivation
+  verifier (iter 1689, `results/1689-manifest-inputs.json`). With each field
+  omitted independently at rate 0.10 over 20000 manifests, the complete share
+  is 0.65365 and the strict verifier accepts the same share; it is 0.8155 at
+  rate 0.05, 0.4103 at 0.20 and 0.2418 at 0.30. The pre-registered range of
+  0.64 to 0.67 holds.
+
