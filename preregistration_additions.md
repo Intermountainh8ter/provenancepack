@@ -131,3 +131,15 @@ Falsifier: single_entry_hashes at length 1024 differs from 11, or Merkle localis
 Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7, 20000 trials; lengths 64, 256, 1024 and 4096 (perfect binary trees). Localisation cost model (one authentication evaluation per level plus one leaf rehash, cached current node hashes) is a design choice of this simulation, so the counts test the harness, not any real log format.
 
 Outcome (appended after the run): single_entry_hashes at length 1024 is 11 (holds); chain single-entry mean is 510.6842 (within 500 to 525); Merkle localise mean is 11.0, below the checkpointed chain mean of 33.0426; full Merkle verification costs 2047 against 1024 for the chain. Falsifier did not fire.
+
+## 2026-12-04T16:06:23Z hybrid-ops proposal:65c2ed1b48e5982a6feb26675352267b00c4e843b717ae496217a88179f88d63
+
+Hypothesis: at chain length 1024 and batch size 32, verifying one randomly chosen entry in a hash chain of Merkle batch roots costs a mean of 19 to 24 hash evaluations (5 Merkle path hashes plus an early-exit walk over about 32 batch links, mean about 16.5), far below the pure-chain mean of about 510 and above the pure-Merkle 10 hashes.
+
+Metric: /hybrid/by_batch_size/32/single_entry_mean in results/1718-hybrid-ops.json. Expected: between 19 and 24.
+
+Falsifier: measured mean at batch size 32 below 19 or above 24 hash evaluations over 20000 trials with seed 7.
+
+Method: model-free count of hash evaluations, own xorshift64* PRNG, seed 7. Cost model is a design choice of this simulation; it tests the harness, not any real log format. This reruns the section reverted at iter 1717; this section is written before the run.
+
+Outcome (appended after the run): single-entry mean at batch size 32 is 22.42085 (within 19 to 24, holds). Localise mean at batch size 32 is 22.57915; at batch size 8 the single-entry mean is 68.47205 and at 128 it is 12.49715. Full verification costs 2048 at every batch size. Falsifier did not fire.

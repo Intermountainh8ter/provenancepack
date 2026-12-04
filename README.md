@@ -131,3 +131,10 @@ MIT. See `LICENSE`.
   entry to the head; Merkle edit localisation costs a mean of 11.0 and full
   Merkle verification costs 2047, against 1024 for the chain. The
   pre-registered value of 11 holds.
+
+- `hybrid-ops`: model-free seeded count of hash evaluations in a hash chain of
+  Merkle batch roots (iter 1718, `results/1718-hybrid-ops.json`). At chain
+  length 1024 over 20000 trials with batch size 32, verifying one entry costs
+  a mean of 22.42085 hash evaluations and localising one edit 22.57915; batch
+  size 8 gives 68.47205 and batch size 128 gives 12.49715 for a single entry.
+  The pre-registered range of 19 to 24 holds.

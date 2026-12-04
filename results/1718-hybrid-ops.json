@@ -1,0 +1,38 @@
+{
+  "hybrid": {
+    "by_batch_size": {
+      "128": {
+        "full_verify_hashes": 2048,
+        "localise_correct_share": 1.0,
+        "localise_mean": 12.50285,
+        "single_entry_mean": 12.49715
+      },
+      "32": {
+        "full_verify_hashes": 2048,
+        "localise_correct_share": 1.0,
+        "localise_mean": 22.57915,
+        "single_entry_mean": 22.42085
+      },
+      "8": {
+        "full_verify_hashes": 2048,
+        "localise_correct_share": 1.0,
+        "localise_mean": 68.52795,
+        "single_entry_mean": 68.47205
+      }
+    },
+    "chain_length": 1024
+  },
+  "params": {
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack hybrid-ops --seed 7 --trials 20000 --out results/1718-hybrid-ops.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T16:06:53Z",
+    "wall_s": 0.160771985
+  }
+}

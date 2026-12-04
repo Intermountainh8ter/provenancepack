@@ -10,6 +10,7 @@
 pub mod chainedit;
 pub mod chaintamper;
 pub mod http;
+pub mod hybridops;
 pub mod lossywitness;
 pub mod manifestinputs;
 pub mod omission;
