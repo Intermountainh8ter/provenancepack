@@ -19,6 +19,7 @@ pub mod merkleops;
 pub mod verifyops;
 pub mod gracesim;
 pub mod quorumsim;
+pub mod rebuildsim;
 
 use serde::{Deserialize, Serialize};
 

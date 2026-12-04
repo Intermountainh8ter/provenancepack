@@ -167,3 +167,15 @@ Falsifier: blocked_rate_all_of_n outside 0.215 to 0.237, or the 3-of-5 blocked r
 Method: model-free simulation, own xorshift64* PRNG, seed 7. Outages are independent per witness and per release; this is a design choice that tests the harness, not any real witness service. A release is blocked when fewer than k witnesses are available; forging needs k colluding witnesses. This section is written before the run.
 
 Outcome (appended after the run): all-of-5 blocked rate is 0.22625 (within 0.215 to 0.237, holds). The 3-of-5 blocked rate is 0.0013 (below 0.002, holds). Colluders needed to forge are 5 under all-of-5 and 3 under 3-of-5. Falsifier did not fire.
+
+## 2026-12-04T18:54:04Z rebuild-sim proposal:a435bf98e5208b084d7edeb5915700f8e598f419e279143c7aa1fa88000f0645
+
+Hypothesis: with 0.5 of honest rebuilds carrying a nondeterministic embedded timestamp field, a strict byte-equality verifier falsely rejects about 0.5 of honest rebuilds (between 0.48 and 0.52 over 20000 trials) while a verifier that normalises the timestamp field falsely rejects 0.0; the normalised verifier misses every tamper confined to the timestamp field (undetected share 1.0) but catches every tamper elsewhere.
+
+Metric: /false_reject_rate/strict in results/1751-rebuild-sim.json. Expected: between 0.48 and 0.52.
+
+Falsifier: a strict false-reject rate outside 0.48 to 0.52, or a normalised-verifier false-reject rate above 0.0, or a normalised verifier detecting any tamper confined to the normalised field.
+
+Method: model-free simulation, own xorshift64* PRNG, seed 7. Artifacts are abstract (body bytes plus a timestamp field); this is a design choice that tests the harness, not any real archive format. This section is written before the run, and reruns the section reverted at iter 1748.
+
+Outcome (appended after the run): strict false-reject rate is 0.5042 (within 0.48 to 0.52, holds). Normalised false-reject rate is 0.0. A tamper confined to the timestamp field is detected at 0.0 by the normalised verifier (undetected share 1.0) and at 1.0 by the strict verifier; a body tamper is detected at 1.0 by both. Falsifier did not fire.

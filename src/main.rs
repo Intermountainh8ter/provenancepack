@@ -166,6 +166,16 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free simulation of strict byte-equality against field-normalised
+    /// rebuild verification: false-reject rate and tamper detection.
+    RebuildSim {
+        #[arg(long)]
+        seed: u64,
+        #[arg(long)]
+        trials: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free simulation of a k-of-n witness quorum under independent
     /// outage: blocked-release rate and colluders needed, by k.
     QuorumSim {
@@ -644,6 +654,44 @@ fn main() -> anyhow::Result<()> {
             }
             std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
             println!("{}", serde_json::to_string_pretty(&doc["grace_sweep"])?);
+        }
+        Cmd::RebuildSim { seed, trials, out } => {
+            let t0 = std::time::Instant::now();
+            let started = utc_now();
+            let mut rng = provenancepack::Xorshift64::new(seed);
+            let r = provenancepack::rebuildsim::simulate(trials, &mut rng);
+            let argv: Vec<String> = std::env::args().skip(1).collect();
+            let doc = serde_json::json!({
+                "false_reject_rate": {
+                    "strict": r.strict_false_reject,
+                    "normalised": r.normalised_false_reject,
+                },
+                "tamper_detected_rate": {
+                    "timestamp_only": {
+                        "strict": r.strict_tamper_ts_detected,
+                        "normalised": r.normalised_tamper_ts_detected,
+                    },
+                    "body": {
+                        "strict": r.strict_tamper_body_detected,
+                        "normalised": r.normalised_tamper_body_detected,
+                    },
+                },
+                "params": {"trials": trials,
+                           "nondeterministic_share": provenancepack::rebuildsim::NONDETERMINISTIC_SHARE},
+                "provenance": {
+                    "started_at": started,
+                    "seeds": [seed],
+                    "command": format!("provenancepack {}", argv.join(" ")),
+                    "hardware": "cpu, single thread",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": []
+                }
+            });
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&doc)? + "\n")?;
+            println!("{}", serde_json::to_string_pretty(&doc["false_reject_rate"])?);
         }
         Cmd::QuorumSim { seed, trials, out } => {
             let t0 = std::time::Instant::now();

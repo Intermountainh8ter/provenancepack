@@ -1,0 +1,30 @@
+{
+  "false_reject_rate": {
+    "normalised": 0.0,
+    "strict": 0.5042
+  },
+  "params": {
+    "nondeterministic_share": 0.5,
+    "trials": 20000
+  },
+  "provenance": {
+    "command": "provenancepack rebuild-sim --seed 7 --trials 20000 --out results/1751-rebuild-sim.json",
+    "data_sources": [],
+    "hardware": "cpu, single thread",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-04T18:54:27Z",
+    "wall_s": 0.005268498
+  },
+  "tamper_detected_rate": {
+    "body": {
+      "normalised": 1.0,
+      "strict": 1.0
+    },
+    "timestamp_only": {
+      "normalised": 0.0,
+      "strict": 1.0
+    }
+  }
+}
